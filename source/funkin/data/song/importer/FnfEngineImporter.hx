@@ -515,7 +515,7 @@ class FnfEngineImporter
    * Psych reads charts leniently, so do the same: drop a byte order mark and whatever is after the last `}`
    * (0.6 charts saved by some tools end in padding or null characters).
    */
-  static function cleanJson(content:String):String
+  public static function cleanJson(content:String):String
   {
     var text:String = content;
     if (text.length > 0 && text.charCodeAt(0) == 0xFEFF) text = text.substr(1);

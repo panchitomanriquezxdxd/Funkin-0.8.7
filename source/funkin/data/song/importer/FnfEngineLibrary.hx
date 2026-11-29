@@ -23,6 +23,11 @@ typedef EngineSongSource =
    * Codename Engine's `meta.json`, if the song has one.
    */
   var meta:Null<String>;
+
+  /**
+   * The Psych Engine mod the song is part of, if any. It provides the song's characters, stage and week.
+   */
+  var mod:Null<PsychModConverter>;
 }
 
 /**
@@ -38,6 +43,9 @@ typedef EngineSongSource =
  *
  * The folder of a Codename Engine song works as it is (`charts/<difficulty>.json`, `meta.json`, `song/Inst.ogg`), and so does
  * the layout of a Psych Engine mod (`data/<song>/...` and `songs/<song>/...`).
+ *
+ * A whole Psych Engine mod (0.7.3 / 1.0.4) can be copied in as it is, with its `pack.json`: besides the songs, its characters,
+ * stages and weeks are converted too (see `PsychModConverter`).
  *
  * On startup the songs are converted into a generated mod (`mods/fnf-engines`), which the game loads like any other mod,
  * so they show up in Freeplay and in the online lobby. Songs that haven't changed are not converted again.
@@ -71,7 +79,8 @@ class FnfEngineLibrary
       var stamp:String = buildStamp();
       var stampPath:String = Path.join([modDir, STAMP_FILE]);
 
-      var songs:Array<EngineSongSource> = findSongs();
+      var mods:Array<PsychModConverter> = findMods(modDir);
+      var songs:Array<EngineSongSource> = findSongs(mods);
       for (song in songs)
         ids.push(song.id);
 
@@ -92,6 +101,19 @@ class FnfEngineLibrary
         if (convertSong(song, modDir)) converted.push(song.id);
       }
 
+      // The weeks of Psych mods become levels, and their songs belong to those instead of the generic level.
+      var inWeeks:Array<String> = [];
+      for (mod in mods)
+      {
+        var weekSongs:Map<String, String> = [];
+        for (song in songs)
+        {
+          if (song.mod == mod && converted.contains(song.id) && !weekSongs.exists(songIdFor(song.name))) weekSongs.set(songIdFor(song.name), song.id);
+        }
+        inWeeks = inWeeks.concat(mod.convertWeeks(weekSongs));
+      }
+      var remaining:Array<String> = converted.filter(id -> !inWeeks.contains(id));
+
       File.saveContent(Path.join([modDir, '_polymod_meta.json']), haxe.Json.stringify({
         title: 'FNF Engines songs',
         description: 'Generated from the fnf-engines folder. Do not edit: it is rebuilt when the folder changes.',
@@ -100,7 +122,7 @@ class FnfEngineLibrary
         mod_version: '1.0.0',
         license: 'Unknown'
       }, null, '  '));
-      writeLevel(modDir, converted);
+      if (remaining.length > 0 || inWeeks.length == 0) writeLevel(modDir, remaining);
       File.saveContent(stampPath, stamp);
       trace('[FnfEngineLibrary] Converted ${converted.length} engine song(s).');
       return converted;
@@ -123,13 +145,53 @@ class FnfEngineLibrary
   }
 
   /**
+   * Find the Psych Engine mods in the source folder: the folders that have a `pack.json` or the content folders of a mod.
+   * The folder of a mod is not searched for other mods.
+   */
+  static function findMods(modDir:String):Array<PsychModConverter>
+  {
+    var mods:Array<PsychModConverter> = [];
+    var usedSlugs:Map<String, Bool> = [];
+    var stack:Array<String> = [SOURCE_FOLDER];
+
+    while (stack.length > 0)
+    {
+      var dir:String = stack.pop();
+      var entries:Array<String> = FileSystem.readDirectory(dir);
+      entries.sort((a, b) -> a < b ? 1 : (a > b ? -1 : 0)); // Reversed: it's a stack, so folders come out in order.
+
+      for (entry in entries)
+      {
+        var path:String = Path.join([dir, entry]);
+        if (!FileSystem.isDirectory(path)) continue;
+
+        if (PsychModConverter.isModRoot(path))
+        {
+          var slug:String = songIdFor(entry);
+          var uniqueSlug:String = slug;
+          var copy:Int = 2;
+          while (usedSlugs.exists(uniqueSlug))
+            uniqueSlug = '$slug-${copy++}';
+          usedSlugs.set(uniqueSlug, true);
+          mods.push(new PsychModConverter(path, uniqueSlug, modDir));
+        }
+        else
+          stack.push(path);
+      }
+    }
+
+    mods.sort((a, b) -> a.slug < b.slug ? -1 : (a.slug > b.slug ? 1 : 0));
+    return mods;
+  }
+
+  /**
    * Find the songs: every folder that has a Psych chart in it. Both layouts work:
    *
    * - everything in one folder (`My Song/my-song.json`, `My Song/Inst.ogg`), or
    * - the layout of a Psych Engine mod, with `data/<song>/<song>.json` and `songs/<song>/Inst.ogg`
    *   (copy the mod's `data` and `songs` folders into a folder of `psych-songs`).
    */
-  static function findSongs():Array<EngineSongSource>
+  static function findSongs(mods:Array<PsychModConverter>):Array<EngineSongSource>
   {
     var found:Array<EngineSongSource> = [];
     var usedIds:Map<String, Bool> = [];
@@ -145,7 +207,11 @@ class FnfEngineLibrary
       for (entry in entries)
       {
         var path:String = Path.join([dir, entry]);
-        if (FileSystem.isDirectory(path)) stack.push(path);
+        if (FileSystem.isDirectory(path))
+        {
+          // The images, scripts, characters... of a Psych mod never have songs in them.
+          if (!PsychModConverter.isContentFolder(path, mods)) stack.push(path);
+        }
         else if (isChartFile(entry))
           charts.push(path);
       }
@@ -175,7 +241,8 @@ class FnfEngineLibrary
             dir: dir,
             charts: codenameCharts,
             audioDirs: [Path.join([dir, 'song']), dir],
-            meta: FileSystem.exists(metaPath) ? File.getContent(metaPath) : null
+            meta: FileSystem.exists(metaPath) ? File.getContent(metaPath) : null,
+            mod: PsychModConverter.modFor(dir, mods)
           });
           // Don't also treat `charts/` as a song of its own.
           stack = stack.filter(p -> p != chartsDir);
@@ -205,7 +272,15 @@ class FnfEngineLibrary
         }
       }
 
-      found.push({id: unique, name: name, dir: dir, charts: charts, audioDirs: audioDirs, meta: null});
+      found.push({
+        id: unique,
+        name: name,
+        dir: dir,
+        charts: charts,
+        audioDirs: audioDirs,
+        meta: null,
+        mod: PsychModConverter.modFor(dir, mods)
+      });
     }
 
     found.sort((a, b) -> a.id < b.id ? -1 : (a.id > b.id ? 1 : 0));
@@ -215,7 +290,7 @@ class FnfEngineLibrary
   static function isChartFile(file:String):Bool
   {
     var lower:String = file.toLowerCase();
-    return StringTools.endsWith(lower, '.json') && lower != 'events.json' && !StringTools.startsWith(lower, '_');
+    return StringTools.endsWith(lower, '.json') && lower != 'events.json' && lower != 'pack.json' && !StringTools.startsWith(lower, '_');
   }
 
   static function convertSong(song:EngineSongSource, modDir:String):Bool
@@ -242,6 +317,16 @@ class FnfEngineLibrary
     var metadata:SongMetadata = base.metadata;
     var chart:SongChartData = base.chart;
     metadata.playData.difficulties = [];
+
+    // Characters and stage defined by the Psych mod are converted along with the song and get the ids of the converted ones.
+    if (song.mod != null)
+    {
+      var characters = metadata.playData.characters;
+      characters.player = song.mod.characterId(characters.player, true);
+      characters.girlfriend = song.mod.characterId(characters.girlfriend, false);
+      characters.opponent = song.mod.characterId(characters.opponent, false);
+      metadata.playData.stage = song.mod.stageId(metadata.playData.stage);
+    }
 
     for (result in all)
     {
@@ -329,7 +414,7 @@ class FnfEngineLibrary
    */
   static function buildStamp():String
   {
-    var parts:Array<String> = ['v3'];
+    var parts:Array<String> = ['v4'];
     var stack:Array<String> = [SOURCE_FOLDER];
     while (stack.length > 0)
     {

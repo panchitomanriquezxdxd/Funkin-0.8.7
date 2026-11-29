@@ -95,10 +95,11 @@ V-Slice sigue funcionando igual; los charts de otros engines se **añaden** a lo
    ```
 
    - **Codename Engine:** copia la carpeta de la canción tal cual (`charts/<dificultad>.json`, `meta.json`, `song/Inst.ogg`).
-   - **Mod de Psych Engine:** copia sus carpetas `data` y `songs` dentro de una carpeta de `fnf-engines`.
+   - **Mod de Psych Engine (solo canciones):** copia sus carpetas `data` y `songs` dentro de una carpeta de `fnf-engines`.
+   - **Mod completo de Psych Engine 0.7.3 / 1.0.4:** copia la carpeta del mod tal cual (con su `pack.json`) dentro de `fnf-engines`, por ejemplo `fnf-engines/Vs Mod/pack.json`. Además de las canciones se convierten sus **personajes** (`characters`, con sus íconos de vida), **stages** (`stages`: posiciones, cámara y zoom, sobre un fondo liso) y **weeks** (`weeks`: cada week pasa a ser un nivel con su imagen de título). Todo lo generado lleva el nombre del mod como prefijo (`vs-mod-dad`), así que nunca reemplaza personajes ni imágenes del juego base ni de otros mods.
 
 2. Abre el juego. Las canciones se convierten solas (a un mod generado en `mods/fnf-engines`) y aparecen en **Freeplay** y en el lobby del **modo online**. Solo se reconvierten si cambias algo.
 
 También puedes importar un chart suelto desde el Chart Editor (*Import Chart → FNF Engines*).
 
-Notas: los carriles de `psych_v1` (Psych 1.0 / P-Slice) son absolutos; los de Psych 0.6 / 0.7 y Kade son relativos a `mustHitSection`, y se detecta solo. Los eventos de cámara y zoom se convierten; los eventos y tipos de nota sin equivalente en V-Slice se omiten (los tipos de nota se tocan como notas normales).
+Notas: los carriles de `psych_v1` (Psych 1.0 / P-Slice) son absolutos; los de Psych 0.6 / 0.7 y Kade son relativos a `mustHitSection`, y se detecta solo. Los eventos de cámara y zoom se convierten; los eventos y tipos de nota sin equivalente en V-Slice se omiten (los tipos de nota se tocan como notas normales). Los scripts de los mods (Lua / HScript), las notas y eventos personalizados, los shaders, los videos y los objetos del stage que construye un script **no** se convierten: V-Slice no puede ejecutar la API de scripts de Psych.
