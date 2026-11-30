@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<TextureAtlas imagePath="darkArrows.png">
+	<!-- Created using the Spritesheet and XML generator -->
+	<!-- https://uncertainprod.github.io/FNF-Spritesheet-XML-generator-Web -->
+	<SubTexture name="idleLoopRight0000" x="354" y="0" width="112" height="117" frameX="-19" frameY="-16" frameWidth="150" frameHeight="150"/>
+	<SubTexture name="idleLoopRight0001" x="0" y="125" width="109" height="122" frameX="-19" frameY="-13" frameWidth="150" frameHeight="150"/>
+	<SubTexture name="idleLoopRight0002" x="354" y="0" width="112" height="117" frameX="-19" frameY="-16" frameWidth="150" frameHeight="150"/>
+	<SubTexture name="idleLoopRight0003" x="0" y="125" width="109" height="122" frameX="-19" frameY="-13" frameWidth="150" frameHeight="150"/>
+	<SubTexture name="idleLoopRight0004" x="354" y="0" width="112" height="117" frameX="-19" frameY="-16" frameWidth="150" frameHeight="150"/>
+	<SubTexture name="idleLoopRight0005" x="0" y="125" width="109" height="122" frameX="-19" frameY="-13" frameWidth="150" frameHeight="150"/>
+	<SubTexture name="rightJustPressed0000" x="251" y="247" width="127" height="99" frameX="-21" frameY="-25" frameWidth="150" frameHeight="150"/>
+	<SubTexture name="rightJustPressed0001" x="0" y="247" width="126" height="102" frameX="-21" frameY="-24" frameWidth="150" frameHeight="150"/>
+	<SubTexture name="rightPressedIdle0000" x="0" y="247" width="126" height="102" frameX="-21" frameY="-24" frameWidth="150" frameHeight="150"/>
+	<SubTexture name="idleLoopRight0006" x="0" y="0" width="107" height="125" frameX="-22" frameY="-12" frameWidth="150" frameHeight="150"/>
+	<SubTexture name="idleLoopRight0007" x="354" y="117" width="110" height="119" frameX="-20" frameY="-15" frameWidth="150" frameHeight="150"/>
+	<SubTexture name="idleLoopRight0008" x="0" y="0" width="107" height="125" frameX="-22" frameY="-12" frameWidth="150" frameHeight="150"/>
+	<SubTexture name="idleLoopRight0009" x="354" y="117" width="110" height="119" frameX="-20" frameY="-15" frameWidth="150" frameHeight="150"/>
+	<SubTexture name="idleLoopRight0010" x="0" y="0" width="107" height="125" frameX="-22" frameY="-12" frameWidth="150" frameHeight="150"/>
+	<SubTexture name="idleLoopRight0011" x="354" y="117" width="110" height="119" frameX="-20" frameY="-15" frameWidth="150" frameHeight="150"/>
+	<SubTexture name="leftJustPressed0000" x="126" y="247" width="125" height="101" frameX="-2" frameY="-24" frameWidth="150" frameHeight="150"/>
+	<SubTexture name="leftJustPressed0001" x="0" y="349" width="123" height="104" frameX="-4" frameY="-23" frameWidth="150" frameHeight="150"/>
+	<SubTexture name="leftPressedIdle0000" x="0" y="349" width="123" height="104" frameX="-4" frameY="-23" frameWidth="150" frameHeight="150"/>
+	<SubTexture name="idleLoopDown0000" x="109" y="125" width="117" height="112" frameX="-18" frameY="-32" frameWidth="150" frameHeight="202"/>
+	<SubTexture name="idleLoopDown0001" x="232" y="0" width="122" height="109" frameX="-16" frameY="-29" frameWidth="150" frameHeight="202"/>
+	<SubTexture name="idleLoopDown0002" x="109" y="125" width="117" height="112" frameX="-18" frameY="-32" frameWidth="150" frameHeight="202"/>
+	<SubTexture name="idleLoopDown0003" x="232" y="0" width="122" height="109" frameX="-16" frameY="-29" frameWidth="150" frameHeight="202"/>
+	<SubTexture name="idleLoopDown0004" x="109" y="125" width="117" height="112" frameX="-18" frameY="-32" frameWidth="150" frameHeight="202"/>
+	<SubTexture name="idleLoopDown0005" x="232" y="0" width="122" height="109" frameX="-16" frameY="-29" frameWidth="150" frameHeight="202"/>
+	<SubTexture name="downJustPressed0000" x="466" y="0" width="102" height="126" frameX="-23" frameY="-40" frameWidth="150" frameHeight="202"/>
+	<SubTexture name="downJustPressed0001" x="568" y="248" width="99" height="127" frameX="-25" frameY="-41" frameWidth="150" frameHeight="202"/>
+	<SubTexture name="downPressedIdle0000" x="568" y="248" width="99" height="127" frameX="-25" frameY="-41" frameWidth="150" frameHeight="202"/>
+	<SubTexture name="idleLoopUp0000" x="226" y="125" width="119" height="110" frameX="-20" frameY="-31" frameWidth="150" frameHeight="202"/>
+	<SubTexture name="idleLoopUp0001" x="107" y="0" width="125" height="107" frameX="-17" frameY="-35" frameWidth="150" frameHeight="202"/>
+	<SubTexture name="idleLoopUp0002" x="226" y="125" width="119" height="110" frameX="-20" frameY="-31" frameWidth="150" frameHeight="202"/>
+	<SubTexture name="idleLoopUp0003" x="107" y="0" width="125" height="107" frameX="-17" frameY="-35" frameWidth="150" frameHeight="202"/>
+	<SubTexture name="idleLoopUp0004" x="226" y="125" width="119" height="110" frameX="-20" frameY="-31" frameWidth="150" frameHeight="202"/>
+	<SubTexture name="idleLoopUp0005" x="107" y="0" width="125" height="107" frameX="-17" frameY="-35" frameWidth="150" frameHeight="202"/>
+	<SubTexture name="upJustPressed0000" x="568" y="123" width="101" height="125" frameX="-28" frameY="-8" frameWidth="150" frameHeight="202"/>
+	<SubTexture name="upJustPressed0001" x="568" y="0" width="104" height="123" frameX="-26" frameY="-11" frameWidth="150" frameHeight="202"/>
+	<SubTexture name="upPressedIdle0000" x="568" y="0" width="104" height="123" frameX="-26" frameY="-11" frameWidth="150" frameHeight="202"/>
+</TextureAtlas>

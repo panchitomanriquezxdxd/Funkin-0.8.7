@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<TextureAtlas imagePath="online.png">
+  <SubTexture name="online idle0000" x="2" y="2" width="438" height="113" frameX="-57" frameY="-80" frameWidth="574" frameHeight="266"/>
+  <SubTexture name="online idle0001" x="442" y="2" width="439" height="112" frameX="-56" frameY="-81" frameWidth="574" frameHeight="266"/>
+  <SubTexture name="online idle0002" x="2" y="117" width="438" height="113" frameX="-56" frameY="-81" frameWidth="574" frameHeight="266"/>
+  <SubTexture name="online selected0000" x="442" y="117" width="549" height="149" frameX="-11" frameY="-59" frameWidth="574" frameHeight="266"/>
+  <SubTexture name="online selected0001" x="2" y="268" width="547" height="151" frameX="-12" frameY="-58" frameWidth="574" frameHeight="266"/>
+  <SubTexture name="online selected0002" x="2" y="421" width="550" height="150" frameX="-8" frameY="-57" frameWidth="574" frameHeight="266"/>
+</TextureAtlas>

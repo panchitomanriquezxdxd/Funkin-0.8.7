@@ -59,14 +59,11 @@ class PauseSubState extends MusicBeatSubState
     {text: 'Resume', callback: resume},
     {
       text: 'Restart Song',
-      callback: restartPlayState,
-      // The other player can't restart with you.
-      filter: () -> !(PlayState.instance?.isOnlineMatch ?? false)
+      callback: restartPlayState
     },
     {
       text: 'Change Difficulty',
-      callback: switchMode.bind(_, Difficulty),
-      filter: () -> !(PlayState.instance?.isOnlineMatch ?? false)
+      callback: switchMode.bind(_, Difficulty)
     },
     {
       text: 'Enable Practice Mode',

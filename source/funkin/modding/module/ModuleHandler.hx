@@ -45,6 +45,12 @@ class ModuleHandler
         trace('   Failed to instantiate module: ${moduleCls}');
       }
     }
+    #if FEATURE_ONLINE
+    // FNF Online is built into the game (it used to be a scripted mod), so it's added next to the scripted modules.
+    addToModuleCache(new funkin.online.FNFOnline());
+    trace('   Loaded module: FNFOnline');
+    #end
+
     reorderModuleCache();
 
     trace('[MODULEHANDLER] Module cache loaded.');

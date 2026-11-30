@@ -499,8 +499,9 @@ class Project extends HXProject
 
   /**
    * `-DFEATURE_ONLINE`
-   * If this flag is enabled, the online multiplayer mode (direct host/join over TCP) is compiled in.
-   * Requires `sys.net` sockets, so it is disabled on web builds.
+   * If this flag is enabled, FNF Online (matchmaking, lobbies, 1v1 score battles against other players through the online server)
+   * is compiled in. Its code lives in `source/funkin/online` and its art, music and fonts in `online_assets`.
+   * It reads and writes files to install mods and skins, so it is disabled on web builds.
    */
   static final FEATURE_ONLINE:FeatureFlag = "FEATURE_ONLINE";
 
@@ -926,7 +927,7 @@ class Project extends HXProject
     FEATURE_HAPTICS.apply(this, isMobile());
     FEATURE_TOUCH_CONTROLS.apply(this, isMobile());
 
-    // Should be true except on web builds (web has no raw TCP sockets).
+    // Should be true except on web builds (FNF Online installs mods and skins into the mods folder).
     FEATURE_ONLINE.apply(this, !isWeb());
 
     // Should be true only on mobile release builds. Remember you can add the flag manually for testing.
@@ -1503,6 +1504,9 @@ class Project extends HXProject
     var shouldPreloadDefault = true;
     addAssetLibrary("default", shouldEmbed, shouldPreloadDefault);
     addAssetPath("assets/preload", "assets", "default", ["*"], exclude, shouldEmbed, "assets");
+
+    // FNF Online art, music and fonts. They live outside of `assets` (a submodule), and end up in the default library.
+    if (FEATURE_ONLINE.isEnabled(this)) addAssetPath("online_assets", "assets", "default", ["*"], exclude, shouldEmbed, "assets");
 
     if (!HARDCODED_CREDITS.isEnabled(this))
     {

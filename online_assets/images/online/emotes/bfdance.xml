@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<TextureAtlas imagePath="bfdance.png">
+  <SubTexture name="emote0000" x="0" y="0" width="290" height="300"/>
+  <SubTexture name="emote0001" x="290" y="0" width="290" height="300"/>
+  <SubTexture name="emote0002" x="580" y="0" width="290" height="300"/>
+  <SubTexture name="emote0003" x="870" y="0" width="290" height="300"/>
+  <SubTexture name="emote0004" x="1160" y="0" width="290" height="300"/>
+  <SubTexture name="emote0005" x="1450" y="0" width="290" height="300"/>
+  <SubTexture name="emote0006" x="1740" y="0" width="290" height="300"/>
+  <SubTexture name="emote0007" x="0" y="300" width="290" height="300"/>
+  <SubTexture name="emote0008" x="290" y="300" width="290" height="300"/>
+  <SubTexture name="emote0009" x="580" y="300" width="290" height="300"/>
+  <SubTexture name="emote0010" x="870" y="300" width="290" height="300"/>
+  <SubTexture name="emote0011" x="1160" y="300" width="290" height="300"/>
+  <SubTexture name="emote0012" x="1450" y="300" width="290" height="300"/>
+  <SubTexture name="emote0013" x="1740" y="300" width="290" height="300"/>
+  <SubTexture name="emote0014" x="0" y="600" width="290" height="300"/>
+  <SubTexture name="emote0015" x="290" y="600" width="290" height="300"/>
+  <SubTexture name="emote0016" x="580" y="600" width="290" height="300"/>
+  <SubTexture name="emote0017" x="870" y="600" width="290" height="300"/>
+  <SubTexture name="emote0018" x="1160" y="600" width="290" height="300"/>
+  <SubTexture name="emote0019" x="1450" y="600" width="290" height="300"/>
+  <SubTexture name="emote0020" x="1740" y="600" width="290" height="300"/>
+  <SubTexture name="emote0021" x="0" y="900" width="290" height="300"/>
+  <SubTexture name="emote0022" x="290" y="900" width="290" height="300"/>
+  <SubTexture name="emote0023" x="580" y="900" width="290" height="300"/>
+  <SubTexture name="emote0024" x="870" y="900" width="290" height="300"/>
+  <SubTexture name="emote0025" x="1160" y="900" width="290" height="300"/>
+</TextureAtlas>
