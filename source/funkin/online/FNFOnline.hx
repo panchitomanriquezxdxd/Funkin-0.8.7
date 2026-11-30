@@ -97,7 +97,7 @@ class FNFOnline extends Module
   // The online server everyone connects to (hosted on Render).
   // For testing at home use something like "http://127.0.0.1:7777" instead.
   // examples: "https://my-fnf-server.onrender.com" or "http://192.168.1.5:7777"
-  public var HOST:String = "https://fnf-online-server-8n0d.onrender.com";
+  public var HOST:String = "https://funkinonlineservers.onrender.com";
   // ===================================================================
 
   public var PROTOCOL:Int = 24;
