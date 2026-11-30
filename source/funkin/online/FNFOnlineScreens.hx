@@ -825,11 +825,11 @@ class FNFOnlineScreens
     var left:Float = C.loginBtn.x + C.loginBtn.width + 24;
     var avail:Float = FlxG.width - 250 - left;
     var size:Int = 50;
-    C.userText.size = size;
+    cast(C.userText, FlxText).size = size;
     while (C.userText.width > avail && size > 20)
     {
       size -= 2;
-      C.userText.size = size;
+      cast(C.userText, FlxText).size = size;
     }
     C.userText.x = left + (avail - C.userText.width) / 2;
     C.userText.y = C.loginBtn.y + (C.loginBtn.height - C.userText.height) / 2;

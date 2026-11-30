@@ -856,7 +856,7 @@ class FNFOnlineStickers
     if (C.party) (C.resultsBody = M_Profile.partyResultsBody());
     // the frames show everyones score, the text under them is for rounds / rank / rematch
     (C.resultsBody = noContest ? C.SERVER_DOWN : "");
-    C.statusText.size = 26;
+    cast(C.statusText, FlxText).size = 26;
     C.statusText.text = C.resultsBody;
     if (C.rematchOpp) C.statusText.text += (C.statusText.text != "" ? "\n\n" : "") + C.match.opponent + " wants a rematch!";
     C.statusText.y = 372;

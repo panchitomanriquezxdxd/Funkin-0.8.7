@@ -229,9 +229,9 @@ class FNFOnlineScreens3
     }
     if (C.popupMode == "chat" || C.popupMode == "blockword")
     {
-      if (C.chatNormalFont == null) (C.chatNormalFont = C.loginNameText.font);
+      if (C.chatNormalFont == null) (C.chatNormalFont = cast(C.loginNameText, FlxText).font);
       var wantFont = M_Chat.chatFont(shown) == M_Screens.digitFont() ? C.chatNormalFont : M_Chat.unicodeFont();
-      if (C.loginNameText.font != wantFont) C.loginNameText.font = wantFont;
+      if (cast(C.loginNameText, FlxText).font != wantFont) cast(C.loginNameText, FlxText).font = wantFont;
     }
     C.loginNameText.text = shown + (C.authBusy ? "" : cursor);
     C.loginOk.alpha = (!C.authBusy && popupValid(C.nameInput)) ? 1.0 : 0.4;

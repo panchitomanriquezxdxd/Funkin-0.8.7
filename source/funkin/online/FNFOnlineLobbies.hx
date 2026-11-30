@@ -247,7 +247,7 @@ class FNFOnlineLobbies
     {
       if (C.lbStatus != null && C.lbStatus.text == "loading lobbies...") C.lbStatus.text = "";
       var e = lbText(0, 220, C.lbOnlyMatching ? "no lobbies with ur mods rn" : "no lobbies rn, make one with CREATE!", 30, 0xFFAAAAAA, FlxG.width);
-      e.alignment = "center";
+      cast(e, FlxText).alignment = "center";
       e.x = 0;
       return;
     }
@@ -285,7 +285,7 @@ class FNFOnlineLobbies
     if (C.lbFirst > 0 || C.lbFirst + shown < list.length)
     {
       var more = lbText(0, M_Screens2.visBottom() - 22, (C.lbFirst + 1) + "-" + (C.lbFirst + shown) + " of " + list.length + "  (scroll for more)", 16, 0xFF888888, FlxG.width);
-      more.alignment = "center";
+      cast(more, FlxText).alignment = "center";
       more.x = 0;
     }
   }
@@ -592,7 +592,7 @@ class FNFOnlineLobbies
       else
       {
         var e = lbText(R, y + 42, d == null ? "" : "EMPTY", 26, 0xFF6A6A6A, 410);
-        e.alignment = "center";
+        cast(e, FlxText).alignment = "center";
       }
     }
 
@@ -612,7 +612,7 @@ class FNFOnlineLobbies
       var y:Float = 316 + i * 50;
       lbText(L + 12, y + 6, r.label, 20, 0xFFFFFFFF);
       var v = lbText(L + 245, y + 4, r.value, 22, r.what == "" ? 0xFF7CFF3C : 0xFFFFFFFF, 155);
-      v.alignment = "center";
+      cast(v, FlxText).alignment = "center";
       if (C.lbIsHost && r.can)
       {
         var lb = lbBtn(L + 200, y, 40, 38, "<", 0xFF5A5F7A, 22, true);
@@ -686,7 +686,7 @@ class FNFOnlineLobbies
     {
       var canStart = C.lbIsHost && n >= 2;
       C.lbStartBtn.txt.text = C.lbIsHost ? "START" : "WAITING";
-      C.lbStartBtn.txt.size = C.lbIsHost ? 46 : 30;
+      cast(C.lbStartBtn.txt, FlxText).size = C.lbIsHost ? 46 : 30;
       C.lbStartBtn.txt.x = C.lbStartBtn.box.x + (C.lbStartBtn.box.width - C.lbStartBtn.txt.width) / 2;
       C.lbStartBtn.txt.y = C.lbStartBtn.box.y + (C.lbStartBtn.box.height - C.lbStartBtn.txt.height) / 2;
       C.lbStartBtn.box.color = canStart ? 0xFFFFFFFF : 0xFF777777;
@@ -695,7 +695,7 @@ class FNFOnlineLobbies
     if (d == null)
     {
       var w = lbText(R, 525, C.lbIntent != null && C.lbIntent.create == true ? "making ur lobby..." : "joining...", 20, 0xFFFFD84A, 410);
-      w.alignment = "center";
+      cast(w, FlxText).alignment = "center";
     }
   }
 

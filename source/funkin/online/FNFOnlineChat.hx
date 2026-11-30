@@ -696,7 +696,7 @@ class FNFOnlineChat
     (C.chatSendBtn = M_Screens.bigText(0, 0, "SEND"));
     if (C.chatGlobal)
     {
-      C.chatSendBtn.size = 40;
+      cast(C.chatSendBtn, FlxText).size = 40;
       C.chatSendBtn.borderSize = 3;
     }
     if (C.chatGlobal)
@@ -736,7 +736,7 @@ class FNFOnlineChat
   {
     if (C.chatTypeText == null) return;
     var typeFont = chatFont(C.chatDraft);
-    if (C.chatTypeText.font != typeFont) C.chatTypeText.font = typeFont;
+    if (cast(C.chatTypeText, FlxText).font != typeFont) cast(C.chatTypeText, FlxText).font = typeFont;
     C.chatTypeText.text = C.chatDraft == "" ? (C.chatGlobal ? "TYPE" : "tap here to type...") : C.chatDraft;
     if (C.chatGlobal) C.chatTypeText.color = C.chatDraft == "" ? 0xFFB5B5B5 : 0xFFFFFFFF; // light on the dark grey slot
     else C.chatTypeText.color = C.chatDraft == "" ? 0xFF3C5A7A : 0xFF10182E; // dark on the blue box
@@ -927,7 +927,7 @@ class FNFOnlineChat
         if (txt.width > maxW)
         {
           txt.fieldWidth = maxW;
-          txt.wordWrap = true;
+          cast(txt, FlxText).wordWrap = true;
         }
       }
       var stickerSize:Float = hasText ? (C.chatGlobal ? 36 : 44) : (C.chatGlobal ? 90 : 110); // sticker alone = BIG

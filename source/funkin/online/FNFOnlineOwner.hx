@@ -875,7 +875,7 @@ class FNFOnlineOwner
     {
       // phones have the health bar at the top, put the scores under its left half
       C.vsText.fieldWidth = play.healthBar.width / 2;
-      C.vsText.alignment = "left";
+      cast(C.vsText, FlxText).alignment = "left";
       C.vsText.x = play.healthBar.x;
       C.vsText.y = play.healthBar.y + 40;
     }

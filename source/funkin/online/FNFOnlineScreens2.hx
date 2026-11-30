@@ -660,8 +660,8 @@ class FNFOnlineScreens2
       var nm = new FlxText(mid - 260, 0, 0, ch.name, 44);
       nm.setFormat(M_Screens.digitFont(), 44, 0xFFFFFFFF, "left", FlxTextBorderStyle.OUTLINE, 0xFF000000);
       nm.borderSize = 3;
-      while (nm.width > 360 && nm.size > 24)
-        nm.size = nm.size - 2;
+      while (nm.width > 360 && cast(nm, FlxText).size > 24)
+        cast(nm, FlxText).size = cast(nm, FlxText).size - 2;
       C.onlineState.add(nm);
       var coin = M_Screens.homeImg("tokens", 0, 0);
       coin.setGraphicSize(0, 44);
@@ -782,9 +782,9 @@ class FNFOnlineScreens2
         tag.updateHitbox();
         var t = r.txt;
         t.text = owned ? (C.shopKind == "emote" ? "OWNED" : (shopEq() == r.id ? "EQUIPPED!" : "EQUIP")) : (C.shopConfirm == r.id ? "BUY?" : "");
-        t.size = 40;
-        while (t.width > tag.width * 0.62 && t.size > 16)
-          t.size = t.size - 2;
+        cast(t, FlxText).size = 40;
+        while (t.width > tag.width * 0.62 && cast(t, FlxText).size > 16)
+          cast(t, FlxText).size = cast(t, FlxText).size - 2;
       }
       catch (e:Dynamic) {}
     }
@@ -949,8 +949,8 @@ class FNFOnlineScreens2
       var nm = new FlxText(0, 0, 0, ch.name, 30);
       nm.setFormat(M_Screens.digitFont(), 30, 0xFFFFFFFF, "center", FlxTextBorderStyle.OUTLINE, 0xFF000000);
       nm.borderSize = 3;
-      while (nm.width > C.PICK_W - 36 && nm.size > 16)
-        nm.size = nm.size - 2;
+      while (nm.width > C.PICK_W - 36 && cast(nm, FlxText).size > 16)
+        cast(nm, FlxText).size = cast(nm, FlxText).size - 2;
       C.onlineState.add(nm);
       C.charCards.push({id: ch.id, i: i, box: box, name: nm, prev: null, made: false});
     }
