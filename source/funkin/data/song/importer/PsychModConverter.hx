@@ -493,6 +493,11 @@ class PsychModConverter
   var assetsCopied:Bool = false;
 
   /**
+   * The Psych stage each song used, before it was replaced by the converted one's id.
+   */
+  public final songStages:Map<String, String> = [];
+
+  /**
    * Copy the Lua scripts that run with a song to `psych-scripts/<song id>/` (see `PsychLuaHandler`): the mod's global scripts
    * (`scripts/*.lua`) and the song's own (`data/<song>/*.lua`, next to its chart).
    * The images and sounds of the mod are copied too, since scripts load them by name.
@@ -507,6 +512,14 @@ class PsychModConverter
         found.push({src: entry, name: '0-' + Path.withoutDirectory(entry)});
       for (entry in luaFiles(songDir))
         found.push({src: entry, name: '1-' + Path.withoutDirectory(entry)});
+
+      // The script of the song's stage (`stages/<name>.lua`) runs after the others.
+      var stageName:Null<String> = songStages.get(songId);
+      if (stageName != null)
+      {
+        var stageScript:String = Path.join([root, 'stages', stageName + '.lua']);
+        if (FileSystem.exists(stageScript)) found.push({src: stageScript, name: '2-stage-' + stageName + '.lua'});
+      }
       if (found.length == 0) return;
 
       var target:String = Path.join([modDir, 'psych-scripts', songId]);

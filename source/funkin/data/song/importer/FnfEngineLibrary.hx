@@ -336,6 +336,7 @@ class FnfEngineLibrary
       characters.player = song.mod.characterId(characters.player, true);
       characters.girlfriend = song.mod.characterId(characters.girlfriend, false);
       characters.opponent = song.mod.characterId(characters.opponent, false);
+      song.mod.songStages.set(song.id, metadata.playData.stage);
       metadata.playData.stage = song.mod.stageId(metadata.playData.stage);
     }
 

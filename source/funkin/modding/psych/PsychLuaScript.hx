@@ -3,6 +3,7 @@ package funkin.modding.psych;
 #if FEATURE_PSYCH_LUA
 import flixel.FlxG;
 import flixel.FlxSprite;
+import flixel.sound.FlxSound;
 import flixel.text.FlxText;
 import flixel.util.FlxAxes;
 import flixel.tweens.FlxTween;
@@ -18,10 +19,12 @@ import funkin.modding.psych.PsychLuaUtils.Function_StopAll;
 import funkin.modding.psych.PsychLuaUtils.Function_StopHScript;
 import funkin.modding.psych.PsychLuaUtils.Function_StopLua;
 import funkin.modding.psych.PsychLuaUtils.objects;
+import funkin.modding.psych.PsychLuaUtils.sounds;
 import funkin.modding.psych.PsychLuaUtils.timers;
 import funkin.modding.psych.PsychLuaUtils.tweens;
 import funkin.modding.psych.PsychLuaUtils.variables;
 import llua.*;
+import openfl.display.BlendMode;
 import openfl.utils.Assets;
 
 /**
@@ -53,6 +56,7 @@ class PsychLuaScript
 
     setVariables();
     registerFunctions();
+    registerExtraFunctions();
 
     var result:Dynamic = LuaL.dofile(lua, path);
     var message:Null<String> = Lua.tostring(lua, result);
@@ -159,6 +163,15 @@ class PsychLuaScript
     set('curSection', 0);
     set('scrollSpeed', game.currentChart?.scrollSpeed ?? 1.0);
     set('hasVocals', game.vocals != null);
+
+    // Where the characters were placed (a script may move them in `onCreate`).
+    for (entry in [{prefix: 'Boyfriend', object: PsychLuaUtils.resolve('boyfriend')}, {prefix: 'Opponent', object: PsychLuaUtils.resolve('dad')},
+      {prefix: 'Girlfriend', object: PsychLuaUtils.resolve('gf')}])
+    {
+      if (entry.object == null) continue;
+      set('default' + entry.prefix + 'X', entry.object.x);
+      set('default' + entry.prefix + 'Y', entry.object.y);
+    }
   }
 
   // ---------------------------------------------------------------------------------------------------------------
@@ -455,7 +468,25 @@ class PsychLuaScript
     // --- Sound ----------------------------------------------------------------------------------------------------
     add('playSound', function(sound:String, volume:Float = 1, ?tag:String = null)
     {
-      FunkinSound.playOnce(Paths.sound(soundKey(sound)), volume);
+      if (tag == null || tag == '')
+      {
+        FunkinSound.playOnce(Paths.sound(soundKey(sound)), volume);
+        return;
+      }
+
+      var old:Null<FlxSound> = sounds.get(tag);
+      if (old != null)
+      {
+        old.stop();
+        old.destroy();
+      }
+
+      var loaded:Null<FunkinSound> = FunkinSound.load(Paths.sound(soundKey(sound)), volume, false, true, true, false, function()
+      {
+        sounds.remove(tag);
+        PsychLuaHandler.call('onSoundFinished', [tag]);
+      });
+      if (loaded != null) sounds.set(tag, loaded);
     });
     add('precacheImage', function(name:String) {});
     add('precacheSound', function(name:String) {});
@@ -566,19 +597,195 @@ class PsychLuaScript
       trace('[PsychLua] Tween "$tag": "$vars" doesn\'t exist.');
       return null;
     }
+    return tweenOn(tag, target, vars, values, duration, ease);
+  }
 
+  function tweenOn(tag:String, target:Dynamic, name:String, values:Dynamic, duration:Float, ease:String, startDelay:Float = 0):Dynamic
+  {
     var old:Null<FlxTween> = tweens.get(tag);
     if (old != null) old.cancel();
 
     tweens.set(tag, FlxTween.tween(target, values, duration, {
       ease: PsychLuaUtils.ease(ease),
+      startDelay: startDelay,
       onComplete: function(_)
       {
         tweens.remove(tag);
-        PsychLuaHandler.call('onTweenCompleted', [tag, vars]);
+        PsychLuaHandler.call('onTweenCompleted', [tag, name]);
       }
     }));
     return tag;
+  }
+
+  /**
+   * More of Psych's API: tagged sounds, strums, object order, blend modes, character positions.
+   */
+  function registerExtraFunctions():Void
+  {
+    // --- Tagged sounds --------------------------------------------------------------------------------------------
+    add('luaSoundExists', function(tag:String) return sounds.exists(tag));
+    add('stopSound', function(tag:String)
+    {
+      var sound:Null<FlxSound> = sounds.get(tag);
+      if (sound == null) return;
+      sound.stop();
+      sound.destroy();
+      sounds.remove(tag);
+    });
+    add('pauseSound', function(tag:String) sounds.get(tag)?.pause());
+    add('resumeSound', function(tag:String) sounds.get(tag)?.resume());
+    add('soundFadeIn', function(tag:String, duration:Float = 1, fromValue:Float = 0, toValue:Float = 1)
+    {
+      sounds.get(tag)?.fadeIn(duration, fromValue, toValue);
+    });
+    add('soundFadeOut', function(tag:String, duration:Float = 1, toValue:Float = 0)
+    {
+      sounds.get(tag)?.fadeOut(duration, toValue);
+    });
+    add('soundFadeCancel', function(tag:String)
+    {
+      var sound:Null<FlxSound> = sounds.get(tag);
+      if (sound != null && sound.fadeTween != null) sound.fadeTween.cancel();
+    });
+    add('getSoundVolume', function(tag:String) return sounds.get(tag)?.volume ?? 0);
+    add('setSoundVolume', function(tag:String, value:Float)
+    {
+      var sound:Null<FlxSound> = sounds.get(tag);
+      if (sound != null) sound.volume = value;
+    });
+    add('getSoundTime', function(tag:String) return sounds.get(tag)?.time ?? 0);
+    add('setSoundTime', function(tag:String, value:Float)
+    {
+      var sound:Null<FlxSound> = sounds.get(tag);
+      if (sound != null) sound.time = value;
+    });
+
+    // --- Strums and groups ----------------------------------------------------------------------------------------
+    add('getPropertyFromGroup', function(group:String, index:Int, variable:String)
+    {
+      return PsychLuaUtils.getFromItem(PsychLuaUtils.groupItem(group, index), variable);
+    });
+    add('setPropertyFromGroup', function(group:String, index:Int, variable:String, value:Dynamic)
+    {
+      return PsychLuaUtils.setOnItem(PsychLuaUtils.groupItem(group, index), variable, value);
+    });
+    add('noteTweenX', function(tag:String, note:Int, value:Float, duration:Float, ease:String = 'linear') return strumTween(tag, note, {x: value}, duration, ease));
+    add('noteTweenY', function(tag:String, note:Int, value:Float, duration:Float, ease:String = 'linear') return strumTween(tag, note, {y: value}, duration, ease));
+    add('noteTweenAngle', function(tag:String, note:Int, value:Float, duration:Float, ease:String = 'linear') return strumTween(tag, note, {angle: value}, duration, ease));
+    add('noteTweenAlpha', function(tag:String, note:Int, value:Float, duration:Float, ease:String = 'linear') return strumTween(tag, note, {alpha: value}, duration, ease));
+
+    // --- Tweens ---------------------------------------------------------------------------------------------------
+    add('doTweenColor', function(tag:String, vars:String, targetColor:String, duration:Float, ease:String = 'linear')
+    {
+      var sprite:Null<FlxSprite> = objectFor(vars);
+      if (sprite == null) return null;
+
+      var old:Null<FlxTween> = tweens.get(tag);
+      if (old != null) old.cancel();
+      tweens.set(tag, FlxTween.color(sprite, duration, sprite.color, PsychLuaUtils.color(targetColor), {
+        ease: PsychLuaUtils.ease(ease),
+        onComplete: function(_)
+        {
+          tweens.remove(tag);
+          PsychLuaHandler.call('onTweenCompleted', [tag, vars]);
+        }
+      }));
+      return tag;
+    });
+    add('startTween', function(tag:String, vars:String, values:Dynamic, duration:Float, ?options:Dynamic)
+    {
+      var target:Dynamic = objectFor(vars) ?? PsychLuaUtils.resolve(vars);
+      if (target == null || values == null) return null;
+
+      var ease:String = (options != null && Reflect.hasField(options, 'ease')) ? Std.string(Reflect.field(options, 'ease')) : 'linear';
+      var delay:Float = (options != null && Reflect.hasField(options, 'startDelay')) ? Std.parseFloat(Std.string(Reflect.field(options, 'startDelay'))) : 0;
+      return tweenOn(tag, target, vars, values, duration, ease, Math.isNaN(delay) ? 0 : delay);
+    });
+
+    // --- Objects --------------------------------------------------------------------------------------------------
+    add('setObjectOrder', function(obj:String, order:Int)
+    {
+      var sprite:Null<FlxSprite> = objectFor(obj);
+      if (sprite == null) return;
+      sprite.zIndex = order;
+      game()?.currentStage?.refresh();
+      game()?.refresh();
+    });
+    add('getObjectOrder', function(obj:String) return objectFor(obj)?.zIndex ?? -1);
+    add('objectsOverlap', function(obj1:String, obj2:String)
+    {
+      var a:Null<FlxSprite> = objectFor(obj1);
+      var b:Null<FlxSprite> = objectFor(obj2);
+      return a != null && b != null && FlxG.overlap(a, b);
+    });
+    add('setBlendMode', function(obj:String, blend:String = '')
+    {
+      var sprite:Null<FlxSprite> = objectFor(obj);
+      if (sprite == null) return false;
+
+      sprite.blend = switch (blend.toLowerCase())
+      {
+        case 'add': BlendMode.ADD;
+        case 'alpha': BlendMode.ALPHA;
+        case 'darken': BlendMode.DARKEN;
+        case 'difference': BlendMode.DIFFERENCE;
+        case 'hardlight': BlendMode.HARDLIGHT;
+        case 'invert': BlendMode.INVERT;
+        case 'layer': BlendMode.LAYER;
+        case 'lighten': BlendMode.LIGHTEN;
+        case 'multiply': BlendMode.MULTIPLY;
+        case 'overlay': BlendMode.OVERLAY;
+        case 'screen': BlendMode.SCREEN;
+        case 'subtract': BlendMode.SUBTRACT;
+        default: BlendMode.NORMAL;
+      };
+      return true;
+    });
+    add('setTextBorder', function(tag:String, size:Float = 1, color:String = '000000')
+    {
+      var label:Null<FlxText> = textFor(tag);
+      if (label != null) label.setBorderStyle(FlxTextBorderStyle.OUTLINE, PsychLuaUtils.color(color), size);
+    });
+
+    // --- Characters -----------------------------------------------------------------------------------------------
+    add('getCharacterX', function(type:String) return characterFor(type)?.x ?? 0);
+    add('getCharacterY', function(type:String) return characterFor(type)?.y ?? 0);
+    add('setCharacterX', function(type:String, value:Float)
+    {
+      var character:Null<FlxSprite> = characterFor(type);
+      if (character != null) character.x = value;
+    });
+    add('setCharacterY', function(type:String, value:Float)
+    {
+      var character:Null<FlxSprite> = characterFor(type);
+      if (character != null) character.y = value;
+    });
+    add('setHealthBarColors', function(left:String, right:String)
+    {
+      game()?.healthBar?.createFilledBar(PsychLuaUtils.color(left), PsychLuaUtils.color(right));
+      game()?.healthBar?.updateBar();
+    });
+  }
+
+  function strumTween(tag:String, note:Int, values:Dynamic, duration:Float, ease:String):Dynamic
+  {
+    var strum:Null<FlxSprite> = PsychLuaUtils.strumGroup('strumLineNotes')?.[note];
+    if (strum == null) return null;
+    return tweenOn(tag, strum, 'strum' + note, values, duration, ease);
+  }
+
+  /**
+   * `boyfriend`, `dad` or `gf` (Psych's names for the characters of the song), as a sprite.
+   */
+  function characterFor(type:String):Null<FlxSprite>
+  {
+    var found:Dynamic = PsychLuaUtils.resolve(switch (type.toLowerCase())
+    {
+      case 'dad' | 'opponent': 'dad';
+      case 'gf' | 'girlfriend': 'gf';
+      default: 'boyfriend';
+    });
+    return Std.isOfType(found, FlxSprite) ? cast found : null;
   }
 }
 #end

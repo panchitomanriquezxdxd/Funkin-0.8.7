@@ -4,6 +4,7 @@ package funkin.modding.psych;
 import flixel.FlxCamera;
 import flixel.FlxG;
 import flixel.FlxSprite;
+import flixel.sound.FlxSound;
 import flixel.tweens.FlxEase;
 import flixel.tweens.FlxTween;
 import flixel.util.FlxColor;
@@ -34,6 +35,11 @@ class PsychLuaUtils
   public static final variables:Map<String, Dynamic> = [];
 
   public static final tweens:Map<String, FlxTween> = [];
+
+  /**
+   * Sounds a script started with a tag (`playSound('name', 1, 'tag')`).
+   */
+  public static final sounds:Map<String, FlxSound> = [];
   public static final timers:Map<String, FlxTimer> = [];
 
   /**
@@ -61,6 +67,15 @@ class PsychLuaUtils
         object.destroy();
       }
     }
+    for (sound in sounds)
+    {
+      if (sound != null)
+      {
+        sound.stop();
+        sound.destroy();
+      }
+    }
+    sounds.clear();
     tweens.clear();
     timers.clear();
     objects.clear();
@@ -243,6 +258,78 @@ class PsychLuaUtils
     if (holder == null) return null;
     var index:Null<Int> = Std.parseInt(segment.substring(open + 1, segment.indexOf(']')));
     return index == null ? null : holder[index];
+  }
+
+  // ---------------------------------------------------------------------------------------------------------------
+  // Groups (strums)
+  // ---------------------------------------------------------------------------------------------------------------
+
+  /**
+   * The strums of a Psych group: `strumLineNotes` (the opponent's, then the player's), `opponentStrums` or `playerStrums`.
+   */
+  public static function strumGroup(name:String):Null<Array<FlxSprite>>
+  {
+    var game:Null<PlayState> = PlayState.instance;
+    if (game == null) return null;
+
+    var opponent:Array<FlxSprite> = [for (strum in (game.opponentStrumline?.strumlineNotes?.members ?? [])) cast strum];
+    var player:Array<FlxSprite> = [for (strum in (game.playerStrumline?.strumlineNotes?.members ?? [])) cast strum];
+
+    switch (name)
+    {
+      case 'strumLineNotes':
+        return opponent.concat(player);
+      case 'opponentStrums':
+        return opponent;
+      case 'playerStrums':
+        return player;
+      default:
+        return null;
+    }
+  }
+
+  /**
+   * An item of a group, by index: one of the strums, or a member of any other group.
+   */
+  public static function groupItem(group:String, index:Int):Dynamic
+  {
+    var strums:Null<Array<FlxSprite>> = strumGroup(group);
+    if (strums != null) return strums[index];
+
+    var holder:Dynamic = getProperty(group);
+    if (holder == null) return null;
+
+    var members:Dynamic = Reflect.getProperty(holder, 'members') ?? holder;
+    return Std.isOfType(members, Array) ? (cast members : Array<Dynamic>)[index] : null;
+  }
+
+  /**
+   * Read a property of an item of a group (`getPropertyFromGroup('strumLineNotes', 4, 'x')`).
+   */
+  public static function getFromItem(item:Dynamic, field:String):Dynamic
+  {
+    var current:Dynamic = item;
+    for (part in field.split('.'))
+    {
+      if (current == null) return null;
+      current = getSegment(current, part, false);
+    }
+    return current;
+  }
+
+  public static function setOnItem(item:Dynamic, field:String, value:Dynamic):Bool
+  {
+    if (item == null) return false;
+
+    var parts:Array<String> = field.split('.');
+    var current:Dynamic = item;
+    for (i in 0...(parts.length - 1))
+    {
+      current = getSegment(current, parts[i], false);
+      if (current == null) return false;
+    }
+    Reflect.setProperty(current, parts[parts.length - 1], value);
+    return true;
   }
 
   // ---------------------------------------------------------------------------------------------------------------

@@ -146,6 +146,7 @@ class PsychLuaHandler
           setAll('curBeat', beat.beat);
           setAll('curSection', Std.int(beat.beat / 4));
           call('onBeatHit', []);
+          if (beat.beat % 4 == 0) call('onSectionHit', []);
 
         case SONG_STEP_HIT:
           var step:SongTimeScriptEvent = cast event;
@@ -177,6 +178,18 @@ class PsychLuaHandler
         case COUNTDOWN_START:
           if (call('onStartCountdown', []) == PsychLuaUtils.Function_Stop && event.cancelable) event.cancelEvent();
 
+        case COUNTDOWN_STEP:
+          // Psych counts the ticks 0 to 3 (three, two, one, go).
+          var tick:Int = switch (cast(event, CountdownScriptEvent).step)
+          {
+            case THREE: 0;
+            case TWO: 1;
+            case ONE: 2;
+            case GO: 3;
+            default: -1;
+          };
+          if (tick >= 0) call('onCountdownTick', [tick]);
+
         case COUNTDOWN_END:
           setAll('startedCountdown', true);
           call('onCountdownStarted', []);
@@ -189,6 +202,7 @@ class PsychLuaHandler
 
         case GAME_OVER:
           call('onGameOver', []);
+          call('onGameOverStart', []);
 
         case PAUSE:
           call('onPause', []);
