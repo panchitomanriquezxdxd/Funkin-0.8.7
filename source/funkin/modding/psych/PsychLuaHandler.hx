@@ -156,6 +156,8 @@ class PsychLuaHandler
         case NOTE_HIT:
           var hit:NoteScriptEvent = cast event;
           var isPlayer:Bool = hit.note.noteData.getStrumlineIndex() == 0;
+          var hitArgs:Array<Dynamic> = [0, hit.note.noteData.getDirection(), hit.note.kind ?? '', hit.note.noteData.length > 0];
+          call(isPlayer ? 'goodNoteHitPre' : 'opponentNoteHitPre', hitArgs);
           call(isPlayer ? 'goodNoteHit' : 'opponentNoteHit', [0, hit.note.noteData.getDirection(), hit.note.kind ?? '', hit.note.noteData.length > 0]);
 
         case NOTE_MISS:
@@ -201,6 +203,7 @@ class PsychLuaHandler
           call('onEndSong', []);
 
         case GAME_OVER:
+          setAll('inGameOver', true);
           call('onGameOver', []);
           call('onGameOverStart', []);
 

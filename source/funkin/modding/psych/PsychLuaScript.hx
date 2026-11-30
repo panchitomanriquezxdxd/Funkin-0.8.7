@@ -2,6 +2,7 @@ package funkin.modding.psych;
 
 #if FEATURE_PSYCH_LUA
 import flixel.FlxG;
+import flixel.FlxObject;
 import flixel.FlxSprite;
 import flixel.sound.FlxSound;
 import flixel.text.FlxText;
@@ -24,6 +25,7 @@ import funkin.modding.psych.PsychLuaUtils.timers;
 import funkin.modding.psych.PsychLuaUtils.tweens;
 import funkin.modding.psych.PsychLuaUtils.variables;
 import llua.*;
+import llua.Lua.Lua_helper;
 import openfl.display.BlendMode;
 import openfl.utils.Assets;
 
@@ -57,6 +59,7 @@ class PsychLuaScript
     setVariables();
     registerFunctions();
     registerExtraFunctions();
+    registerMoreFunctions();
 
     var result:Dynamic = LuaL.dofile(lua, path);
     var message:Null<String> = Lua.tostring(lua, result);
@@ -144,6 +147,13 @@ class PsychLuaScript
     set('downscroll', funkin.Preferences.downscroll);
     set('middlescroll', false);
     set('startedCountdown', false);
+    set('inGameOver', false);
+    set('lowQuality', false);
+    set('shadersEnabled', true);
+    set('flashingLights', funkin.Preferences.flashingLights);
+    set('scriptName', scriptName);
+    set('currentModDirectory', slug);
+    set('buildTarget', #if android 'android' #elseif mac 'mac' #elseif linux 'linux' #else 'windows' #end);
 
     var game:Null<PlayState> = PlayState.instance;
     if (game == null) return;
@@ -163,6 +173,25 @@ class PsychLuaScript
     set('curSection', 0);
     set('scrollSpeed', game.currentChart?.scrollSpeed ?? 1.0);
     set('hasVocals', game.vocals != null);
+    set('botPlay', game.isBotPlayMode);
+    set('practice', game.isPracticeMode);
+    set('healthGainMult', 1.0);
+    set('healthLossMult', 1.0);
+    set('instakillOnMiss', false);
+    set('cameraZoomOnBeat', true);
+    set('defaultCamZoom', game.currentCameraZoom);
+
+    // Where the strums are (`defaultPlayerStrumX0`, `defaultOpponentStrumY2`...), for scripts that move them around.
+    for (entry in [{prefix: 'Player', line: game.playerStrumline}, {prefix: 'Opponent', line: game.opponentStrumline}])
+    {
+      var strums = entry.line?.strumlineNotes?.members;
+      if (strums == null) continue;
+      for (i in 0...Std.int(Math.min(4, strums.length)))
+      {
+        set('default' + entry.prefix + 'StrumX' + i, strums[i].x);
+        set('default' + entry.prefix + 'StrumY' + i, strums[i].y);
+      }
+    }
 
     // Where the characters were placed (a script may move them in `onCreate`).
     for (entry in [{prefix: 'Boyfriend', object: PsychLuaUtils.resolve('boyfriend')}, {prefix: 'Opponent', object: PsychLuaUtils.resolve('dad')},
@@ -767,9 +796,237 @@ class PsychLuaScript
     });
   }
 
+  /**
+   * Make `newName` do the same as the function `oldName` (Psych kept the names of old versions around).
+   */
+  function alias(newName:String, oldName:String):Void
+  {
+    var existing:Null<Dynamic> = Lua_helper.callbacks.get(oldName);
+    if (existing != null) add(newName, existing);
+  }
+
+  function objectOf(name:String):Null<FlxObject>
+  {
+    var found:Dynamic = objectFor(name) ?? PsychLuaUtils.resolve(name);
+    return Std.isOfType(found, FlxObject) ? cast found : null;
+  }
+
+  /**
+   * Even more of Psych's API: old function names, positions, text and sprite setters, mouse, files, other scripts,
+   * the camera and events.
+   */
+  function registerMoreFunctions():Void
+  {
+    // --- Old names of functions that still show up in older mods ----------------------------------------------------
+    alias('luaSpriteMakeGraphic', 'makeGraphic');
+    alias('luaSpriteAddAnimationByPrefix', 'addAnimationByPrefix');
+    alias('luaSpriteAddAnimationByIndices', 'addAnimationByIndices');
+    alias('luaSpritePlayAnimation', 'objectPlayAnimation');
+    alias('setLuaSpriteScrollFactor', 'setScrollFactor');
+    alias('scaleLuaSprite', 'scaleObject');
+    add('getPropertyLuaSprite', function(tag:String, variable:String) return PsychLuaUtils.getProperty(tag + '.' + variable));
+    add('setPropertyLuaSprite', function(tag:String, variable:String, value:Dynamic)
+    {
+      return PsychLuaUtils.setProperty(tag + '.' + variable, value);
+    });
+
+    // --- Positions --------------------------------------------------------------------------------------------------
+    add('getMidpointX', function(obj:String)
+    {
+      var target:Null<FlxObject> = objectOf(obj);
+      if (target == null) return 0.0;
+      var point = target.getMidpoint();
+      var value:Float = point.x;
+      point.put();
+      return value;
+    });
+    add('getMidpointY', function(obj:String)
+    {
+      var target:Null<FlxObject> = objectOf(obj);
+      if (target == null) return 0.0;
+      var point = target.getMidpoint();
+      var value:Float = point.y;
+      point.put();
+      return value;
+    });
+    add('getGraphicMidpointX', function(obj:String)
+    {
+      var target:Null<FlxSprite> = objectFor(obj);
+      if (target == null) return 0.0;
+      var point = target.getGraphicMidpoint();
+      var value:Float = point.x;
+      point.put();
+      return value;
+    });
+    add('getGraphicMidpointY', function(obj:String)
+    {
+      var target:Null<FlxSprite> = objectFor(obj);
+      if (target == null) return 0.0;
+      var point = target.getGraphicMidpoint();
+      var value:Float = point.y;
+      point.put();
+      return value;
+    });
+    add('getScreenPositionX', function(obj:String, ?camera:String)
+    {
+      var target:Null<FlxObject> = objectOf(obj);
+      if (target == null) return 0.0;
+      var point = target.getScreenPosition(null, camera == null || camera == '' ? null : PsychLuaUtils.camera(camera));
+      var value:Float = point.x;
+      point.put();
+      return value;
+    });
+    add('getScreenPositionY', function(obj:String, ?camera:String)
+    {
+      var target:Null<FlxObject> = objectOf(obj);
+      if (target == null) return 0.0;
+      var point = target.getScreenPosition(null, camera == null || camera == '' ? null : PsychLuaUtils.camera(camera));
+      var value:Float = point.y;
+      point.put();
+      return value;
+    });
+
+    // --- Sprites ----------------------------------------------------------------------------------------------------
+    add('loadGraphic', function(obj:String, image:String, gridX:Int = 0, gridY:Int = 0)
+    {
+      var sprite:Null<FlxSprite> = objectFor(obj);
+      if (sprite == null) return false;
+      sprite.loadGraphic(Paths.image(imageKey(image)), gridX > 0 && gridY > 0, gridX, gridY);
+      return true;
+    });
+    add('addAnimation', function(obj:String, name:String, frames:Array<Dynamic>, framerate:Float = 24, loop:Bool = true)
+    {
+      var sprite:Null<FlxSprite> = objectFor(obj);
+      if (sprite == null) return false;
+      sprite.animation.add(name, [for (frame in frames) Std.int(frame)], framerate, loop);
+      if (sprite.animation.curAnim == null) sprite.animation.play(name, true);
+      return true;
+    });
+
+    // --- Texts ------------------------------------------------------------------------------------------------------
+    add('luaTextExists', function(tag:String) return textFor(tag) != null);
+    add('setTextFont', function(tag:String, font:String)
+    {
+      var label:Null<FlxText> = textFor(tag);
+      if (label != null) label.font = Paths.font(font);
+    });
+    add('setTextWidth', function(tag:String, width:Float)
+    {
+      var label:Null<FlxText> = textFor(tag);
+      if (label != null) label.fieldWidth = width;
+    });
+    add('setTextItalic', function(tag:String, italic:Bool)
+    {
+      var label:Null<FlxText> = textFor(tag);
+      if (label != null) label.italic = italic;
+    });
+    add('getTextSize', function(tag:String)
+    {
+      var label:Null<FlxText> = textFor(tag);
+      return label == null ? 0 : label.size;
+    });
+
+    // --- Camera and characters --------------------------------------------------------------------------------------
+    add('cameraSetTarget', function(target:String)
+    {
+      var follow:Null<FlxObject> = game()?.cameraFollowPoint;
+      var character:Null<FlxSprite> = characterFor(target);
+      if (follow == null || character == null) return false;
+      var point = character.getMidpoint();
+      follow.setPosition(point.x, point.y);
+      point.put();
+      return true;
+    });
+    add('characterDance', function(character:String)
+    {
+      var found:Dynamic = characterFor(character);
+      if (!Std.isOfType(found, funkin.play.character.BaseCharacter)) return;
+      (cast found : funkin.play.character.BaseCharacter).dance(true);
+    });
+    add('triggerEvent', function(name:String, ?value1:Dynamic = '', ?value2:Dynamic = '')
+    {
+      PsychLuaHandler.call('onEvent', [name, Std.string(value1), Std.string(value2), Conductor.instance.songPosition]);
+    });
+
+    // --- Sound ------------------------------------------------------------------------------------------------------
+    add('playMusic', function(music:String, volume:Float = 1, loop:Bool = false)
+    {
+      FlxG.sound.playMusic(Paths.music(music), volume, loop);
+    });
+
+    // --- Mouse ------------------------------------------------------------------------------------------------------
+    add('mouseClicked', function(button:String = 'left')
+    {
+      return switch (button.toLowerCase())
+      {
+        case 'middle': FlxG.mouse.justPressedMiddle;
+        case 'right': FlxG.mouse.justPressedRight;
+        default: FlxG.mouse.justPressed;
+      }
+    });
+    add('mousePressed', function(button:String = 'left')
+    {
+      return switch (button.toLowerCase())
+      {
+        case 'middle': FlxG.mouse.pressedMiddle;
+        case 'right': FlxG.mouse.pressedRight;
+        default: FlxG.mouse.pressed;
+      }
+    });
+    add('mouseReleased', function(button:String = 'left')
+    {
+      return switch (button.toLowerCase())
+      {
+        case 'middle': FlxG.mouse.justReleasedMiddle;
+        case 'right': FlxG.mouse.justReleasedRight;
+        default: FlxG.mouse.justReleased;
+      }
+    });
+
+    // --- Files of the mod -------------------------------------------------------------------------------------------
+    add('checkFileExists', function(path:String, ?absolute:Bool = false) return Assets.exists(Paths.file(path)));
+    add('getTextFromFile', function(path:String, ?ignoreError:Bool = false)
+    {
+      var file:String = Paths.file(path);
+      if (Assets.exists(file)) return Assets.getText(file);
+      if (!ignoreError) trace('[PsychLua] getTextFromFile: "$path" doesn\'t exist.');
+      return '';
+    });
+
+    // --- Other scripts ----------------------------------------------------------------------------------------------
+    add('getRunningScripts', function()
+    {
+      return [for (script in PsychLuaHandler.scripts) if (!script.closed) script.scriptName];
+    });
+    add('isRunning', function(name:String)
+    {
+      return scriptNamed(name) != null;
+    });
+    add('callScript', function(name:String, func:String, ?args:Array<Dynamic>)
+    {
+      var script:Null<PsychLuaScript> = scriptNamed(name);
+      return script == null ? null : script.call(func, args ?? []);
+    });
+  }
+
+  /**
+   * A running script, by the name of its file (with or without the folder and the `.lua`).
+   */
+  function scriptNamed(name:String):Null<PsychLuaScript>
+  {
+    var file:String = StringTools.endsWith(name, '.lua') ? name : name + '.lua';
+    for (script in PsychLuaHandler.scripts)
+    {
+      if (!script.closed && (script.scriptName == file || StringTools.endsWith(script.scriptName.split('\\').join('/'), '/' + file.split('\\').join('/')))) return script;
+    }
+    return null;
+  }
+
+
   function strumTween(tag:String, note:Int, values:Dynamic, duration:Float, ease:String):Dynamic
   {
-    var strum:Null<FlxSprite> = PsychLuaUtils.strumGroup('strumLineNotes')?.[note];
+    var strums = PsychLuaUtils.strumGroup('strumLineNotes');
+    var strum:Null<FlxSprite> = strums == null ? null : strums[note];
     if (strum == null) return null;
     return tweenOn(tag, strum, 'strum' + note, values, duration, ease);
   }
