@@ -873,8 +873,8 @@ class Project extends HXProject
     FEATURE_PARTIAL_SOUNDS.apply(this, true);
     FEATURE_POLYMOD_MODS.apply(this, true);
 
-    // Lua scripts of Psych mods need a native library, so they are only built when asked for (`-DFEATURE_PSYCH_LUA`).
-    FEATURE_PSYCH_LUA.apply(this, false);
+    // Lua scripts of Psych mods need a native library (linc_luajit), which only exists for desktop and Android builds.
+    FEATURE_PSYCH_LUA.apply(this, isDesktop() || isAndroid());
 
     // Video playback should be enabled on desktop, web, and mobile.
     FEATURE_VIDEO_PLAYBACK.apply(this, true);

@@ -176,6 +176,13 @@
       "url": "https://github.com/FunkinCrew/json2object"
     },
     {
+      "name": "linc_luajit",
+      "type": "git",
+      "dir": null,
+      "ref": "84cd9c6ea089047ed8072de681547a727772a32c",
+      "url": "https://github.com/kittycathy233/linc_luajit"
+    },
+    {
       "name": "jsonpatch",
       "type": "haxelib",
       "version": "1.1.0"
