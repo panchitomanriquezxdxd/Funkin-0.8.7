@@ -1472,12 +1472,13 @@ class FNFOnlineScreens2
       try
       {
         if (C.textSeen) return;
+        var cc:Int = cast(e, openfl.events.KeyboardEvent).charCode;
         if (C.popupMode == "chat" || C.popupMode == "blockword")
         {
-          if (!M_Chat.chatCharOk(e.charCode)) return;
+          if (!M_Chat.chatCharOk(cc)) return;
         }
-        else if (e.charCode < 33 || e.charCode > 126) return;
-        C.keyChars = C.keyChars + (String.fromCharCode(e.charCode));
+        else if (cc < 33 || cc > 126) return;
+        C.keyChars = C.keyChars + (String.fromCharCode(cc));
       }
       catch (err:Dynamic) {}
     };

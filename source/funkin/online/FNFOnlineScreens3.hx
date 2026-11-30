@@ -591,9 +591,10 @@ class FNFOnlineScreens3
       C.lastBackupTyped = got;
       onTyped(got);
     }
-    else if (!C.textSeen && !C.kbFnOk && k > 0)
+    else if (!C.textSeen && C.keyChars.length == 0 && k > 0)
     {
-      // last backup: read the keys ourselves (US layout, all symbols)
+      // last backup: read the keys ourselves (US layout, all symbols).
+      // used whenever the other two paths gave nothing, even if their listeners registered fine
       var shift = FlxG.keys.anyPressed([16]);
       var ch = "";
       if (k >= 65 && k <= 90) ch = shift ? C.LETTERS.charAt(k - 65).toUpperCase() : C.LETTERS.charAt(k - 65);
