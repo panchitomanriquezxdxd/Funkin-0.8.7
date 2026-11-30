@@ -103,3 +103,10 @@ V-Slice sigue funcionando igual; los charts de otros engines se **añaden** a lo
 También puedes importar un chart suelto desde el Chart Editor (*Import Chart → FNF Engines*).
 
 Notas: los carriles de `psych_v1` (Psych 1.0 / P-Slice) son absolutos; los de Psych 0.6 / 0.7 y Kade son relativos a `mustHitSection`, y se detecta solo. Los eventos de cámara y zoom se convierten; los eventos y tipos de nota sin equivalente en V-Slice se omiten (los tipos de nota se tocan como notas normales). Los scripts de los mods (Lua / HScript), las notas y eventos personalizados, los shaders, los videos y los objetos del stage que construye un script **no** se convierten: V-Slice no puede ejecutar la API de scripts de Psych.
+
+   **API de Lua de Psych Engine (opcional):** los scripts `.lua` de un mod (`scripts/*.lua` y `data/<canción>/*.lua`) se copian junto a la canción convertida y pueden ejecutarse con la API núcleo de Psych (callbacks `onCreate`, `onUpdate`, `onBeatHit`, `onStepHit`, `goodNoteHit`, `opponentNoteHit`, `noteMiss`, `onEvent`, `onSongStart`, `onEndSong`, `onTimerCompleted`, `onTweenCompleted`...; funciones `getProperty`/`setProperty`, `makeLuaSprite`, `makeAnimatedLuaSprite`, `addLuaSprite`, `makeLuaText`, `doTween*`, `runTimer`, `playSound`, `cameraShake`/`cameraFlash`/`cameraFade`, `setHealth`/`addScore`, `getRandom*`, etc.). Como necesita la librería nativa LuaJIT, **no viene activada**. Para activarla:
+   1. `haxelib git linc_luajit https://github.com/kittycathy233/linc_luajit`
+   2. Compila con `-DFEATURE_PSYCH_LUA` (por ejemplo `lime build android -DFEATURE_PSYCH_LUA`).
+
+   Sin la bandera el juego se compila igual que siempre y los `.lua` simplemente no se cargan. El código está en `source/funkin/modding/psych/`.
+

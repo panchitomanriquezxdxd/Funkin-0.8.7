@@ -1607,6 +1607,11 @@ class PlayState extends MusicBeatSubState
 
     // Dispatch event to character script(s).
     if (currentStage != null) currentStage.dispatchToCharacters(event);
+
+    // Dispatch event to the Lua scripts of converted Psych Engine mods.
+    #if FEATURE_PSYCH_LUA
+    funkin.modding.psych.PsychLuaHandler.onScriptEvent(event);
+    #end
   }
 
   /**
@@ -2593,6 +2598,11 @@ class PlayState extends MusicBeatSubState
 
     var event:ScriptEvent = new ScriptEvent(CREATE, false);
     ScriptEventDispatcher.callEvent(currentSong, event);
+
+    // Lua scripts of converted Psych Engine mods.
+    #if FEATURE_PSYCH_LUA
+    funkin.modding.psych.PsychLuaHandler.onSongCreate(this);
+    #end
 
     generatedMusic = true;
   }

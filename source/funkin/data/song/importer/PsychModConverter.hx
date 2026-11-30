@@ -487,6 +487,74 @@ class PsychModConverter
   }
 
   // ---------------------------------------------------------------------------------------------------------------
+  // Lua scripts
+  // ---------------------------------------------------------------------------------------------------------------
+
+  var assetsCopied:Bool = false;
+
+  /**
+   * Copy the Lua scripts that run with a song to `psych-scripts/<song id>/` (see `PsychLuaHandler`): the mod's global scripts
+   * (`scripts/*.lua`) and the song's own (`data/<song>/*.lua`, next to its chart).
+   * The images and sounds of the mod are copied too, since scripts load them by name.
+   * Without Lua support in the build these files just sit there, they are never loaded.
+   */
+  public function copyScripts(songId:String, songDir:String):Void
+  {
+    try
+    {
+      var found:Array<{src:String, name:String}> = [];
+      for (entry in luaFiles(Path.join([root, 'scripts'])))
+        found.push({src: entry, name: '0-' + Path.withoutDirectory(entry)});
+      for (entry in luaFiles(songDir))
+        found.push({src: entry, name: '1-' + Path.withoutDirectory(entry)});
+      if (found.length == 0) return;
+
+      var target:String = Path.join([modDir, 'psych-scripts', songId]);
+      for (script in found)
+        copyFile(script.src, Path.join([target, script.name]));
+      File.saveContent(Path.join([target, '_mod.txt']), slug);
+
+      if (!assetsCopied)
+      {
+        assetsCopied = true;
+        copyTree(Path.join([root, 'images']), Path.join([modDir, 'images', slug]), ['png', 'jpg', 'xml', 'json', 'txt']);
+        copyTree(Path.join([root, 'sounds']), Path.join([modDir, 'sounds', slug]), ['ogg']);
+      }
+    }
+    catch (e:Dynamic)
+    {
+      trace('[PsychModConverter] Could not copy the scripts of "$songId": $e');
+    }
+  }
+
+  static function luaFiles(dir:String):Array<String>
+  {
+    var files:Array<String> = [];
+    if (!FileSystem.exists(dir) || !FileSystem.isDirectory(dir)) return files;
+
+    var names:Array<String> = FileSystem.readDirectory(dir).filter(f -> StringTools.endsWith(f.toLowerCase(), '.lua'));
+    names.sort((a, b) -> a < b ? -1 : (a > b ? 1 : 0));
+    for (name in names)
+      files.push(Path.join([dir, name]));
+    return files;
+  }
+
+  /**
+   * Copy a folder and what is inside it, keeping only the files with these extensions.
+   */
+  static function copyTree(src:String, dst:String, extensions:Array<String>):Void
+  {
+    if (!FileSystem.exists(src) || !FileSystem.isDirectory(src)) return;
+
+    for (entry in FileSystem.readDirectory(src))
+    {
+      var from:String = Path.join([src, entry]);
+      if (FileSystem.isDirectory(from)) copyTree(from, Path.join([dst, entry]), extensions);
+      else if (extensions.indexOf(Path.extension(entry).toLowerCase()) >= 0) copyFile(from, Path.join([dst, entry]));
+    }
+  }
+
+  // ---------------------------------------------------------------------------------------------------------------
   // Files and values
   // ---------------------------------------------------------------------------------------------------------------
 

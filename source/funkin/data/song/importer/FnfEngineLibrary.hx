@@ -57,6 +57,11 @@ class FnfEngineLibrary
   static inline var STAMP_FILE:String = '.engine-stamp';
 
   /**
+   * The folder of the generated mod. The Lua scripts of Psych mods are read from `psych-scripts/` in it while a song plays.
+   */
+  public static var generatedModDir:String = '';
+
+  /**
    * Convert every song in `psych-songs/` into the generated mod inside `modRoot`. Never throws.
    * @return The ids of the songs that are available.
    */
@@ -66,6 +71,7 @@ class FnfEngineLibrary
     try
     {
       var modDir:String = Path.join([modRoot, MOD_ID]);
+      generatedModDir = modDir;
 
       // The generated mod of the previous version (Psych-only) used another folder and would duplicate the songs.
       removeGenerated(Path.join([modRoot, 'psych-songs']), '.psych-stamp');
@@ -98,7 +104,12 @@ class FnfEngineLibrary
       var converted:Array<String> = [];
       for (song in songs)
       {
-        if (convertSong(song, modDir)) converted.push(song.id);
+        if (convertSong(song, modDir))
+        {
+          converted.push(song.id);
+          // The Lua scripts of the Psych mod are copied for the song (they only run if the build has `FEATURE_PSYCH_LUA`).
+          if (song.mod != null) song.mod.copyScripts(song.id, song.dir);
+        }
       }
 
       // The weeks of Psych mods become levels, and their songs belong to those instead of the generic level.
@@ -414,7 +425,7 @@ class FnfEngineLibrary
    */
   static function buildStamp():String
   {
-    var parts:Array<String> = ['v4'];
+    var parts:Array<String> = ['v5'];
     var stack:Array<String> = [SOURCE_FOLDER];
     while (stack.length > 0)
     {

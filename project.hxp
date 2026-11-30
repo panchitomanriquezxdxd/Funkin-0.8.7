@@ -513,6 +513,13 @@ class Project extends HXProject
   static final FEATURE_TOUCH_HERE_TO_PLAY:FeatureFlag = "FEATURE_TOUCH_HERE_TO_PLAY";
 
   /**
+   * `-DFEATURE_PSYCH_LUA`
+   * If this flag is enabled, the game will run the Lua scripts of Psych Engine mods (see `funkin.modding.psych`).
+   * This requires the linc_luajit library: `haxelib git linc_luajit https://github.com/kittycathy233/linc_luajit`
+   */
+  static final FEATURE_PSYCH_LUA:FeatureFlag = "FEATURE_PSYCH_LUA";
+
+  /**
    * `-DFEATURE_VIDEO_PLAYBACK`
    * If this flag is enabled, the game will enable support for video playback.
    * This requires the hxvlc library on desktop platforms.
@@ -864,6 +871,9 @@ class Project extends HXProject
     FEATURE_OPEN_URL.apply(this, true);
     FEATURE_PARTIAL_SOUNDS.apply(this, true);
     FEATURE_POLYMOD_MODS.apply(this, true);
+
+    // Lua scripts of Psych mods need a native library, so they are only built when asked for (`-DFEATURE_PSYCH_LUA`).
+    FEATURE_PSYCH_LUA.apply(this, false);
 
     // Video playback should be enabled on desktop, web, and mobile.
     FEATURE_VIDEO_PLAYBACK.apply(this, true);
@@ -1389,6 +1399,12 @@ class Project extends HXProject
     if ((isDesktop() || isMobile()) && FEATURE_VIDEO_PLAYBACK.isEnabled(this))
     {
       addHaxelib('hxvlc'); // Video playback
+    }
+
+    if ((isDesktop() || isAndroid()) && FEATURE_PSYCH_LUA.isEnabled(this))
+    {
+      addHaxelib('linc_luajit'); // Lua scripts of Psych Engine mods
+      setHaxedef('LINC_LUA_RELATIVE_DYNAMIC_LIB'); // Ship the LuaJIT library next to the executable
     }
 
     if (isAndroid())
