@@ -574,7 +574,7 @@ class FNFOnlineProfile
       try
       {
         var v = PlayState.instance.playerStrumline.isDownscroll;
-        C.extrasOk = v != null;
+        C.extrasOk = (v : Dynamic) != null;
       }
       catch (e:Dynamic) {}
     }
