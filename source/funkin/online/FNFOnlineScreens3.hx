@@ -135,7 +135,7 @@ class FNFOnlineScreens3
   public function popupMaxLen():Int
   @:privateAccess
   {
-    if (C.popupMode == "name" || C.popupMode == "friend" || C.popupMode == "rename" || C.popupMode == "myname") return C.NAME_MAX;
+    if (C.popupMode == "name" || C.popupMode == "friend" || C.popupMode == "rename" || C.popupMode == "myname") return C.NAME_MAXLEN;
     if (C.popupMode == "announce" || C.popupMode == "dm" || C.popupMode == "report") return 120;
     if (C.popupMode == "chat") return 200;
     if (C.popupMode == "news") return 300;
@@ -245,14 +245,14 @@ class FNFOnlineScreens3
     {
       if (C.popupMode == "server") C.loginHint.text = "like https://name.onrender.com or 192.168.1.5:7777";
       else if (C.popupMode == "code") C.loginHint.text = "the 5 letter code ur friend got";
-      else if (C.popupMode == "password") C.loginHint.text = C.PASS_MIN + "+ characters. new name = new account";
+      else if (C.popupMode == "password") C.loginHint.text = C.PASS_MINLEN + "+ characters. new name = new account";
       else if (C.popupMode == "friend") C.loginHint.text = "their account name";
       else if (C.popupMode == "chat") C.loginHint.text = "enter to send";
       else if (C.popupMode == "oldpass") C.loginHint.text = "type ur current password";
       else if (C.popupMode == "report") C.loginHint.text = "why? (cheating, toxic, name...)";
       else if (C.popupMode == "myname") C.loginHint.text = "only once a month! (3-16, no spaces)";
-      else if (C.popupMode == "newpass") C.loginHint.text = C.PASS_MIN + "+ characters, no spaces";
-      else C.loginHint.text = C.NAME_MIN + "-" + C.NAME_MAX + " letters, numbers or symbols, no spaces";
+      else if (C.popupMode == "newpass") C.loginHint.text = C.PASS_MINLEN + "+ characters, no spaces";
+      else C.loginHint.text = C.NAME_MINLEN + "-" + C.NAME_MAXLEN + " letters, numbers or symbols, no spaces";
       if (C.popupMode == "search") C.loginHint.text = "part of a name. empty = show everyone";
       if (C.popupMode == "announce") C.loginHint.text = "everyone online sees this (max 120)";
       if (C.popupMode == "dm") C.loginHint.text = "only " + C.infoName + " sees this";
@@ -279,7 +279,7 @@ class FNFOnlineScreens3
   public function passIsValid(v:String):Bool
   @:privateAccess
   {
-    if (v == null || v.length < C.PASS_MIN || v.length > C.PASS_MAX) return false;
+    if (v == null || v.length < C.PASS_MINLEN || v.length > C.PASS_MAXLEN) return false;
     for (i in 0...v.length)
     {
       var c = v.charCodeAt(i);
@@ -391,7 +391,7 @@ class FNFOnlineScreens3
       if (!passIsValid(C.nameInput))
       {
         M_Screens.uiSound("cancelMenu", 1.0);
-        showHintError("needs at least " + C.PASS_MIN + " characters, no spaces");
+        showHintError("needs at least " + C.PASS_MINLEN + " characters, no spaces");
         return;
       }
       M_Screens.uiSound("confirmMenu", 1.0);
@@ -539,7 +539,7 @@ class FNFOnlineScreens3
       if (!passIsValid(C.nameInput))
       {
         M_Screens.uiSound("cancelMenu", 1.0);
-        if (C.nameInput.length < C.PASS_MIN) showHintError("password needs at least " + C.PASS_MIN + " characters");
+        if (C.nameInput.length < C.PASS_MINLEN) showHintError("password needs at least " + C.PASS_MINLEN + " characters");
         else showHintError("no spaces allowed");
         hideKeyboard();
         return;
@@ -550,7 +550,7 @@ class FNFOnlineScreens3
     if (!M_Screens2.nameIsValid(clean))
     {
       M_Screens.uiSound("cancelMenu", 1.0);
-      if (clean.length < C.NAME_MIN) showHintError("name needs at least " + C.NAME_MIN + " characters");
+      if (clean.length < C.NAME_MINLEN) showHintError("name needs at least " + C.NAME_MINLEN + " characters");
       else showHintError("no spaces allowed");
       hideKeyboard();
       return;

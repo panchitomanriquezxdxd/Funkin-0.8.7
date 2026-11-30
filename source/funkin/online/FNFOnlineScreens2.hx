@@ -1373,7 +1373,7 @@ class FNFOnlineScreens2
   public function nameIsValid(n:String):Bool
   @:privateAccess
   {
-    if (n == null || n.length < C.NAME_MIN || n.length > C.NAME_MAX) return false;
+    if (n == null || n.length < C.NAME_MINLEN || n.length > C.NAME_MAXLEN) return false;
     for (i in 0...n.length)
     {
       var c = n.charCodeAt(i);

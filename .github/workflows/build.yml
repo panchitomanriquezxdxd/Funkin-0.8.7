@@ -31,7 +31,7 @@ jobs:
   android:
     name: Android (${{ matrix.name }})
     runs-on: ubuntu-latest
-    timeout-minutes: 120
+    timeout-minutes: 90
 
     strategy:
       fail-fast: false
@@ -58,18 +58,7 @@ jobs:
         with:
           packages: "platform-tools"
 
-      - name: Cache Android SDK packages
-        id: cache-android-sdk
-        uses: actions/cache@v4
-        with:
-          path: |
-            ${{ env.ANDROID_SDK_ROOT }}/ndk
-            ${{ env.ANDROID_SDK_ROOT }}/platforms
-            ${{ env.ANDROID_SDK_ROOT }}/build-tools
-          key: android-sdk-ndk27.2.12479018-platform35-buildtools35.0.0
-
       - name: Install Android SDK
-        if: steps.cache-android-sdk.outputs.cache-hit != 'true'
         shell: bash
         run: |
           yes | sdkmanager --licenses >/dev/null 2>&1 || true
@@ -173,6 +162,7 @@ jobs:
         run: haxelib run lime rebuild android -armv7 -arm64
 
       - name: Build Android (${{ matrix.name }})
+        timeout-minutes: 70
         shell: bash
         run: |
           set -o pipefail
@@ -324,6 +314,7 @@ jobs:
         run: haxelib run lime rebuild windows
 
       - name: Build Windows
+        timeout-minutes: 75
         shell: bash
         run: |
           set -o pipefail
@@ -367,7 +358,7 @@ jobs:
     name: Publish release
     needs: [android, windows]
     # Publish what was built, even if one platform failed.
-    if: ${{ !cancelled() && needs.android.result == 'success' && github.event.inputs.publish_release != 'false' }}
+    if: ${{ !cancelled() && (needs.android.result == 'success' || needs.windows.result == 'success') && github.event.inputs.publish_release != 'false' }}
     runs-on: ubuntu-latest
     permissions:
       contents: write

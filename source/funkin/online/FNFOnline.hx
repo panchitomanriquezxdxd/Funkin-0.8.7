@@ -395,8 +395,8 @@ class FNFOnline extends Module
   // ---------- login popup
 
   // name rules: 3 to 16 characters, letters numbers or symbols, no spaces
-  public var NAME_MIN:Int = 3;
-  public var NAME_MAX:Int = 16;
+  public var NAME_MINLEN:Int = 3;
+  public var NAME_MAXLEN:Int = 16;
   public var loginHint:Dynamic = null;
   public var loginOkBox:Dynamic = null;
   public var hintFlash:Float = 0;
@@ -420,8 +420,8 @@ class FNFOnline extends Module
   public var authBusy:Bool = false;
   public var authGen:Int = 0;
   public var authTime:Float = 0;
-  public var PASS_MIN:Int = 6;
-  public var PASS_MAX:Int = 64;
+  public var PASS_MINLEN:Int = 6;
+  public var PASS_MAXLEN:Int = 64;
 
   /** popups where u can type spaces (sentences) */
   public var SPACE_MODES:Array<String> = ["chat", "report", "ban", "news", "blockmod", "timeout"];
