@@ -1,0 +1,23 @@
+[package]
+name = "funkin-optimizer"
+version = "1.0.0"
+edition = "2021"
+publish = false
+
+[[bin]]
+name = "funkin-optimizer"
+path = "src/main.rs"
+
+[dependencies]
+blake3 = "1.8"
+clap = { version = "4.6", features = ["derive"] }
+oxipng = { version = "10.2", default-features = false, features = ["parallel"] }
+rayon = "1.12"
+serde = { version = "1.0", features = ["derive"] }
+serde_json = { version = "1.0", features = ["preserve_order", "arbitrary_precision"] }
+
+[profile.release]
+opt-level = 3
+lto = "thin"
+codegen-units = 4
+strip = true

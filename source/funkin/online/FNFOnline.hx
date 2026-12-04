@@ -119,6 +119,10 @@ class FNFOnline extends Module
   public var netGen:Int = 0; // bumps every connect so old requests get ignored
   public var failCount:Int = 0;
   public var retryAt:Float = -1;
+  public var lastPollMs:Int = 0; // when the last request went out
+  public var MATCH_MIN_GAP_MS:Int = 100; // in a match, queued messages are batched: one request per this long at most
+  public var lastScoreSent:String = ""; // last score update sent, to skip identical ones
+  public var scoreAge:Float = 0; // seconds since that update
 
   // save
   public var save:Dynamic = null;

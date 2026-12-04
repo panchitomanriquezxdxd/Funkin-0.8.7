@@ -35,3 +35,8 @@ node_modules/
 package.json
 package-lock.json
 .aider*
+
+# Rust asset optimizer
+.cache/
+tools/optimizer/core/target/
+__pycache__/

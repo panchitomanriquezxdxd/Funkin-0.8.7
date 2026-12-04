@@ -183,8 +183,20 @@ class FNFOnlineNetwork
   @:privateAccess
   {
     if (!C.connected && !C.connecting) return;
+    // only the newest score matters: drop an older one that hasnt left yet
+    if (isScore(msg))
+    {
+      var i = C.outbox.length;
+      while (--i >= 0)
+        if (isScore(C.outbox[i])) C.outbox.splice(i, 1);
+    }
     C.outbox.push(msg);
     C.pollSoon = true;
+  }
+
+  public function isScore(msg:Dynamic):Bool
+  {
+    return msg != null && msg.t == "relay" && msg.data != null && msg.data.type == "score";
   }
 
   public function relay(data:Dynamic):Void
@@ -252,6 +264,7 @@ class FNFOnlineNetwork
     var timeout = C.connecting ? 80000 : 10000;
     var startedAt = C.connectTimer;
     var sentAt = FlxG.game.ticks;
+    C.lastPollMs = sentAt;
     postJson(pollUrl(), {sid: C.sid, out: sending}, function(res:Dynamic) {
       if (gen != C.netGen) return;
       C.polling = false;
@@ -306,7 +319,7 @@ class FNFOnlineNetwork
         if (C.connectTimer > C.CONNECT_TIMEOUT || (fastFail && !isOnlineHost)) onLost();
         else
         {
-          for (m in sending) C.outbox.push(m);
+          C.outbox = sending.concat(C.outbox);
           C.retryAt = C.connectTimer + 2;
         }
         return;
@@ -321,7 +334,7 @@ class FNFOnlineNetwork
       else
       {
         // put the messages back so they go next time
-        for (m in sending) C.outbox.push(m);
+        C.outbox = sending.concat(C.outbox);
         if (C.failCount >= 2 && C.matchActive)
         {
           C.reconnecting = true;
@@ -356,7 +369,10 @@ class FNFOnlineNetwork
     if (!C.connected || C.polling) return;
     C.pollTimer = C.pollTimer + (elapsed);
     var interval = C.inMatch ? 0.35 : (C.matchActive ? 0.4 : 1.0);
-    if (C.pollSoon || C.pollTimer >= interval) doPoll();
+    // while reconnecting, new messages (note hits) must not skip the wait and burn through the retries
+    var urgent = C.pollSoon && !C.reconnecting;
+    if (urgent && C.matchActive && FlxG.game.ticks - C.lastPollMs < C.MATCH_MIN_GAP_MS) urgent = false;
+    if (urgent || C.pollTimer >= interval) doPoll();
   }
 
   /** "reconnecting..." on whatever screen ur on */

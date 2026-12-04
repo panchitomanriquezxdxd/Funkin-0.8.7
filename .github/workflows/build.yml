@@ -15,6 +15,10 @@ on:
         description: "Publish the builds as a GitHub pre-release"
         type: boolean
         default: true
+      optimize_assets:
+        description: "Shrink assets with the Rust optimizer before building"
+        type: boolean
+        default: true
 
 permissions:
   contents: read
@@ -160,6 +164,16 @@ jobs:
         env:
           HXCPP_CXX_STANDARD: 20
         run: haxelib run lime rebuild android -armv7 -arm64
+
+      # Lossless: recompresses PNGs and minifies JSON/XML in this checkout only, nothing is committed.
+      - name: Setup Rust
+        if: github.event.inputs.optimize_assets != 'false'
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Optimize assets
+        if: github.event.inputs.optimize_assets != 'false'
+        shell: bash
+        run: python3 tools/optimizer/optimize.py
 
       - name: Build Android (${{ matrix.name }})
         timeout-minutes: 70
@@ -312,6 +326,16 @@ jobs:
         env:
           HXCPP_CXX_STANDARD: 20
         run: haxelib run lime rebuild windows
+
+      # Lossless: recompresses PNGs and minifies JSON/XML in this checkout only, nothing is committed.
+      - name: Setup Rust
+        if: github.event.inputs.optimize_assets != 'false'
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Optimize assets
+        if: github.event.inputs.optimize_assets != 'false'
+        shell: bash
+        run: python tools/optimizer/optimize.py
 
       - name: Build Windows
         timeout-minutes: 75

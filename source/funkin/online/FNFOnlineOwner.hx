@@ -822,6 +822,7 @@ class FNFOnlineOwner
   @:privateAccess
   {
     C.setupDone = true;
+    C.lastScoreSent = ""; // new song: always send the first score
     var play = PlayState.instance;
     // (picked characters go in the chart before the song loads, see putPickedCharsInChart. the old
     // "swap after the stage is built" hid bf when the new one couldnt draw on some phones, so its off)
@@ -929,14 +930,27 @@ class FNFOnlineOwner
     if (C.sendTimer >= 0.5)
     {
       C.sendTimer = 0;
-      M_Network.relay({type: "score", score: myScore(), misses: myMisses(), acc: M_Chat.myAcc(), combo: M_Chat.myCombo()});
+      sendScore();
     }
+    C.scoreAge = C.scoreAge + (elapsed);
     C.vsTimer = C.vsTimer + (elapsed);
     if (C.vsTimer >= 0.25)
     {
       C.vsTimer = 0;
       refreshVs();
     }
+  }
+
+  /** send my score if it changed, or every 2 sec anyway (for whoever started watching late) */
+  public function sendScore():Void
+  @:privateAccess
+  {
+    var data = {type: "score", score: myScore(), misses: myMisses(), acc: M_Chat.myAcc(), combo: M_Chat.myCombo()};
+    var key = data.score + "|" + data.misses + "|" + data.acc + "|" + data.combo;
+    if (key == C.lastScoreSent && C.scoreAge < 2) return;
+    C.lastScoreSent = key;
+    C.scoreAge = 0;
+    M_Network.relay(data);
   }
 
   /** health bar = share of the points. bigger side = whos winning rn */
