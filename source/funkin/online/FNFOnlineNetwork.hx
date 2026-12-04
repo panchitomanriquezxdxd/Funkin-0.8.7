@@ -264,7 +264,7 @@ class FNFOnlineNetwork
     var timeout = C.connecting ? 80000 : 10000;
     var startedAt = C.connectTimer;
     var sentAt = FlxG.game.ticks;
-    C.lastPollMs = sentAt;
+    C.lastPollMs = Std.int(sentAt);
     postJson(pollUrl(), {sid: C.sid, out: sending}, function(res:Dynamic) {
       if (gen != C.netGen) return;
       C.polling = false;
